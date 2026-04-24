@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⏱️ Maths Marathon | 30 Sec Timer | 1000 Levels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b2b5e 0%, #0a1f3e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, 'Inter', sans-serif;
+            padding: 1rem;
+        }
+
+        .quiz-container {
+            max-width: 750px;
+            width: 100%;
+            background: #0a2a5c;
+            background: radial-gradient(circle at 20% 30%, #146b9e, #04244e);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.2);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .level-header {
+            background: rgba(0, 20, 50, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 3rem;
+            padding: 0.9rem 1.6rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid rgba(255,255,240,0.3);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .level-badge {
+            background: #ffd966;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #1a2f4e;
+            letter-spacing: 1px;
+        }
+
+        .progress-stats {
+            font-weight: 600;
+            background: #ffffff30;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            color: #f0f9ff;
+            font-size: 1rem;
+        }
+
+        .timer-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .timer-circle {
+            background: #011e3b;
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            font-weight: bold;
+            font-family: monospace;
+            box-shadow: 0 0 0 5px #ffd966, inset 0 0 0 3px #2c6e9e;
+            color: #ffecb3;
+            transition: all 0.1s ease;
+        }
+        .timer-warning {
+            color: #ffae42;
+            text-shadow: 0 0 5px red;
+            animation: pulse 0.6s infinite;
+            background-color: #5a1e0e;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 5px #ffaa33; }
+            100% { transform: scale(1.03); box-shadow: 0 0 0 8px orange; }
+        }
+
+        .question-card {
+            background: #eef5ff;
+            border-radius: 2.5rem;
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 1.2rem;
+            box-shadow: inset 0 0 0 1px #ffffffaa, 0 20px 30px -10px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #032b44;
+            word-break: break-word;
+            letter-spacing: -0.5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+        }
+
+        .opt-btn {
+            background: #ffffff;
+            border: none;
+            padding: 1rem 0.8rem;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0a2c3e;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            border: 1px solid #bdd4ff;
+            font-family: monospace;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #c4e0ff;
+            transform: scale(0.97);
+            box-shadow: 0 1px 2px black;
+        }
+
+        .opt-btn.selected-correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #1e8f4a;
+            transform: scale(0.98);
+        }
+
+        .opt-btn.selected-wrong {
+            background: #e74c3c;
+            color: white;
+            border-color: #a82313;
+            text-decoration: line-through;
+        }
+
+        .opt-btn:disabled {
+            opacity: 0.8;
+            cursor: default;
+        }
+
+        .nav-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .next-btn, .restart-level-btn, .review-next-level {
+            background: #ffb347;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #212529;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #a45d1a;
+            font-weight: 800;
+        }
+
+        .next-btn:active, .restart-level-btn:active, .review-next-level:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a45d1a;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .review-panel {
+            background: #072049e6;
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            margin-top: 1.5rem;
+            padding: 1.4rem;
+            color: #f3f9ff;
+            border: 1px solid #5f9eff;
+        }
+
+        .review-title {
+            font-size: 1.7rem;
+            font-weight: bold;
+            border-left: 5px solid #ffd966;
+            padding-left: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .review-stats {
+            background: #021b3b;
+            padding: 0.8rem;
+            border-radius: 1.5rem;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+        }
+
+        .question-review-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #00000055;
+            border-radius: 1.5rem;
+            padding: 0.5rem;
+        }
+
+        .review-item {
+            background: #0f2f5a;
+            margin: 0.5rem 0;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: space-between;
+        }
+
+        .timer-late-msg {
+            font-size: 0.85rem;
+            background: #c0392b;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            margin-top: 12px;
+            color: white;
+            font-weight: bold;
+        }
+        @media (max-width: 550px) {
+            .quiz-container {
+                padding: 1rem;
+            }
+            .question-text {
+                font-size: 1.4rem;
+            }
+            .opt-btn {
+                font-size: 1rem;
+                padding: 0.7rem;
+            }
+            .timer-circle {
+                width: 75px;
+                height: 75px;
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="quizRoot">
+    <!-- dynamic content -->
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // MATHS QUIZ: 1000 LEVELS | 15 QUESTIONS PER LEVEL | 30 SEC TIMER
+    // Timer per question = 30 seconds. Timeout => automatically wrong.
+    // Review after each level shows correct/incorrect + timed-out answers.
+    // --------------------------------------------------------------
+    const TOTAL_LEVELS = 1000;
+    const QUESTIONS_PER_LEVEL = 15;
+    const QUESTION_TIMER_SEC = 30;   // 30 seconds timer as requested
+
+    // Helper: random integer
+    function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Generate a single math question based on level (1 to 1000)
+    // Difficulty scales with level: larger numbers, more operations variety
+    function generateQuestion(level) {
+        let lvl = Math.max(1, level);
+        let maxOperand = Math.min(500 + Math.floor(lvl * 1.2), 5000);
+        if (lvl > 800) maxOperand = 8000 + (lvl - 800) * 5;
+        if (lvl > 950) maxOperand = 12000;
+        
+        // operation distribution: more * and / on higher levels
+        let opType;
+        if (lvl < 200) opType = rand(1, 3);     // + - *
+        else if (lvl < 600) opType = rand(1, 4); // + - * /
+        else opType = rand(1, 4);
+        
+        let a, b, answer, questionText;
+        switch(opType) {
+            case 1: // addition
+                a = rand(1, maxOperand);
+                b = rand(1, maxOperand);
+                answer = a + b;
+                questionText = `${a} + ${b}`;
+                break;
+            case 2: // subtraction
+                a = rand(10, maxOperand);
+                b = rand(1, a);
+                answer = a - b;
+                questionText = `${a} - ${b}`;
+                break;
+            case 3: // multiplication
+                let maxMul = Math.min(200 + Math.floor(lvl / 5), 250);
+                if (lvl > 700) maxMul = 400;
+                a = rand(2, maxMul);
+                b = rand(2, maxMul);
+                answer = a * b;
+                questionText = `${a} × ${b}`;
+                break;
+            case 4: // division (exact integer)
+                let divisor = rand(2, Math.min(70 + Math.floor(lvl/15), 250));
+                let quotient = rand(2, Math.min(120 + Math.floor(lvl/8), 400));
+                a = divisor * quotient;
+                answer = quotient;
+                questionText = `${a} ÷ ${divisor}`;
+                break;
+            default:
+                a = rand(1, 100);
+                b = rand(1, 100);
+                answer = a + b;
+                questionText = `${a} + ${b}`;
+        }
+        
+        // generate 4 options (including correct answer)
+        let optionsSet = new Set();
+        optionsSet.add(answer);
+        let offset = Math.max(2, Math.floor(Math.abs(answer) * 0.2) + 1);
+        while(optionsSet.size < 4) {
+            let variation = rand(-offset*2, offset*2);
+            let distractor = answer + variation;
+            if (distractor < 0) distractor = answer + rand(1, offset);
+            if (distractor === answer) distractor = answer + (variation === 0 ? 1 : variation);
+            if (distractor >= 0) optionsSet.add(distractor);
+            if (optionsSet.size === 3 && optionsSet.has(answer)) {
+                optionsSet.add(answer + rand(2, offset+3));
+            }
+        }
+        let optsArray = Array.from(optionsSet);
+        // shuffle options
+        for (let i = optsArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optsArray[i], optsArray[j]] = [optsArray[j], optsArray[i]];
+        }
+        
+        return {
+            text: questionText,
+            answer: answer,
+            options: optsArray,
+            userSelected: null,
+            isCorrect: null,
+            timedOut: false
+        };
+    }
+
+    // generate full level (15 questions)
+    function generateLevel(levelNum) {
+        let questions = [];
+        for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
+            questions.push(generateQuestion(levelNum));
+        }
+        return questions;
+    }
+
+    // ---------- GLOBAL STATE ----------
+    let currentLevel = 1;                // 1..1000
+    let currentQuestions = [];            // array of question objects
+    let currentQIndex = 0;               // 0...14
+    let reviewModeActive = false;         // showing review panel?
+    let levelStats = {
+        totalCorrect: 0,
+        answersDetails: []               // store each attempt
+    };
+    let answerLocked = false;             // prevent double answer / timer overlap
+    let timerInterval = null;
+    let timeLeft = QUESTION_TIMER_SEC;
+    let isTimerRunning = false;
+    
+    const root = document.getElementById('quizRoot');
+
+    // ---------- TIMER FUNCTIONS ----------
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        isTimerRunning = false;
+    }
+
+    function updateTimerDisplay() {
+        const timerDiv = document.querySelector('.timer-circle');
+        if (timerDiv) {
+            timerDiv.innerText = timeLeft;
+            if (timeLeft <= 5) {
+                timerDiv.classList.add('timer-warning');
+            } else {
+                timerDiv.classList.remove('timer-warning');
+            }
+        }
+    }
+
+    function startTimerForCurrentQuestion() {
+        stopTimer();
+        if (reviewModeActive) return;
+        const currQ = currentQuestions[currentQIndex];
+        if (!currQ || currQ.userSelected !== null || currQ.timedOut) return;
+        
+        timeLeft = QUESTION_TIMER_SEC;
+        isTimerRunning = true;
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(() => {
+            if (!isTimerRunning || reviewModeActive) return;
+            if (timeLeft <= 1) {
+                // TIME'S UP!
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+                isTimerRunning = false;
+                const q = currentQuestions[currentQIndex];
+                if (q && q.userSelected === null && !answerLocked && !q.timedOut) {
+                    answerLocked = true;
+                    q.timedOut = true;
+                    q.isCorrect = false;
+                    q.userSelected = null;   // no answer selected
+                    // record stats for timeout
+                    levelStats.totalCorrect += 0;
+                    levelStats.answersDetails.push({
+                        questionText: q.text,
+                        userAnswer: "⏰ TIME OUT (30s)",
+                        correctAnswer: q.answer,
+                        wasCorrect: false,
+                        timedOut: true
+                    });
+                    // re-render to disable options & show timeout message
+                    render();
+                }
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+    
+    // ---------- RENDER LOGIC ----------
+    function render() {
+        if (reviewModeActive) {
+            renderReviewScreen();
+        } else {
+            renderActiveQuiz();
+        }
+    }
+    
+    function renderActiveQuiz() {
+        if (!currentQuestions.length) {
+            // safety reload
+            currentQuestions = generateLevel(currentLevel);
+            currentQIndex = 0;
+            levelStats = { totalCorrect: 0, answersDetails: [] };
+            answerLocked = false;
+            stopTimer();
+        }
+        const question = currentQuestions[currentQIndex];
+        const isAnswered = (question.userSelected !== null || question.timedOut === true);
+        const answeredCount = currentQuestions.filter(q => q.userSelected !== null || q.timedOut === true).length;
+        
+        let timeoutMsgHtml = '';
+        if (question.timedOut && !question.userSelected) {
+            timeoutMsgHtml = '<div class="timer-late-msg">⏰ Time ran out! (30 seconds limit) No answer selected.</div>';
+        }
+        
+        let html = `
+            <div class="quiz-container" style="background: radial-gradient(circle at 20% 30%, #146b9e, #04244e);">
+                <div class="level-header">
+                    <div class="level-badge">⚡ LEVEL ${currentLevel} / ${TOTAL_LEVELS}</div>
+                    <div class="progress-stats">📊 Q${currentQIndex+1}/${QUESTIONS_PER_LEVEL} | ✅ ${levelStats.totalCorrect} correct</div>
+                </div>
+                <div class="timer-wrapper">
+                    <div class="timer-circle">${timeLeft}</div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text">${escapeHtml(question.text)}</div>
+                    <div class="options-grid" id="optionsGrid">
+        `;
+        
+        question.options.forEach((opt, idx) => {
+            let btnClass = "opt-btn";
+            let isSelected = (question.userSelected === opt);
+            if (isSelected) {
+                if (question.isCorrect === true) btnClass += " selected-correct";
+                else if (question.isCorrect === false) btnClass += " selected-wrong";
+            }
+            let disabledAttr = (isAnswered || answerLocked) ? "disabled" : "";
+            html += `<button class="${btnClass}" data-value="${opt}" ${disabledAttr}>${opt}</button>`;
+        });
+        
+        html += `
+                    </div>
+                    ${timeoutMsgHtml}
+                </div>
+                <div class="nav-area">
+                    <button class="restart-level-btn" id="restartLevelBtn">🔄 Restart Level</button>
+                    <button class="next-btn" id="nextBtn" ${ (!isAnswered || (currentQIndex === currentQuestions.length-1 && answeredCount !== QUESTIONS_PER_LEVEL)) ? 'disabled' : '' }>${ currentQIndex === currentQuestions.length-1 ? '🏁 Finish Level' : 'Next Question →' }</button>
+                </div>
+            </div>
+        `;
+        root.innerHTML = html;
+        
+        // check if timer should run for current question
+        if (!isAnswered && !reviewModeActive && !answerLocked && !timerInterval) {
+            startTimerForCurrentQuestion();
+        } else if (!isAnswered && timerInterval && !isTimerRunning && !answerLocked) {
+            startTimerForCurrentQuestion();
+        } else if (isAnswered) {
+            stopTimer();
+        }
+        
+        // Attach event listeners
+        const btns = document.querySelectorAll('.opt-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (answerLocked) return;
+                const q = currentQuestions[currentQIndex];
+                if (q.userSelected !== null || q.timedOut) return;
+                const selectedVal = parseInt(btn.getAttribute('data-value'));
+                handleAnswer(selectedVal);
+            });
+        });
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) nextBtn.addEventListener('click', () => handleNextOrFinish());
+        const restartBtn = document.getElementById('restartLevelBtn');
+        if (restartBtn) restartBtn.addEventListener('click', () => restartCurrentLevel());
+    }
+    
+    function handleAnswer(selected) {
+        if (answerLocked) return;
+        const question = currentQuestions[currentQIndex];
+        if (question.userSelected !== null || question.timedOut) return;
+        
+        const isAnsCorrect = (selected === question.answer);
+        question.userSelected = selected;
+        question.isCorrect = isAnsCorrect;
+        answerLocked = true;
+        if (timerInterval) stopTimer();
+        
+        if (isAnsCorrect) levelStats.totalCorrect += 1;
+        levelStats.answersDetails.push({
+            questionText: question.text,
+            userAnswer: selected,
+            correctAnswer: question.answer,
+            wasCorrect: isAnsCorrect,
+            timedOut: false
+        });
+        render(); // re-render to show selected state and disable options
+    }
+    
+    function handleNextOrFinish() {
+        const currQ = currentQuestions[currentQIndex];
+        if (!currQ || (currQ.userSelected === null && !currQ.timedOut)) return;
+        
+        if (currentQIndex + 1 < QUESTIONS_PER_LEVEL) {
+            // move to next question
+            currentQIndex++;
+            answerLocked = false;
+            stopTimer();
+            timeLeft = QUESTION_TIMER_SEC;
+            const nextQ = currentQuestions[currentQIndex];
+            if (nextQ && nextQ.userSelected === null && !nextQ.timedOut) {
+                startTimerForCurrentQuestion();
+            }
+            render();
+        } else {
+            // finish level -> ensure all questions are answered/timed out
+            const allDone = currentQuestions.every(q => q.userSelected !== null || q.timedOut === true);
+            if (!allDone) return;
+            finalizeLevelAndShowReview();
+        }
+    }
+    
+    function finalizeLevelAndShowReview() {
+        stopTimer();
+        reviewModeActive = true;
+        render();
+    }
+    
+    function renderReviewScreen() {
+        const totalQ = currentQuestions.length;
+        const correctCount = levelStats.totalCorrect;
+        const wrongCount = totalQ - correctCount;
+        const percentage = Math.round((correctCount / totalQ) * 100);
+        
+        let performanceMsg = "";
+        if (percentage === 100) performanceMsg = "🏆 PERFECT SCORE! Master of Math & Time! 🏆";
+        else if (percentage >= 80) performanceMsg = "🌟 Excellent! Great speed & accuracy! 🌟";
+        else if (percentage >= 60) performanceMsg = "👍 Good! Improve timing and review mistakes. 👍";
+        else performanceMsg = "📘 Keep practicing! Use the review to learn and beat the clock! 📘";
+        
+        let reviewItemsHtml = "";
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            let userDisplay = (q.userSelected !== null) ? q.userSelected : (q.timedOut ? "⏰ Time Out (30s)" : "?");
+            let statusIcon = "";
+            if (q.isCorrect === true) statusIcon = "✅ Correct";
+            else if (q.isCorrect === false && !q.timedOut) statusIcon = "❌ Wrong";
+            else if (q.timedOut) statusIcon = "⌛ Timed Out";
+            else statusIcon = "⚠️ No attempt";
+            reviewItemsHtml += `
+                <div class="review-item">
+                    <span><strong>${escapeHtml(q.text)}</strong> = ${q.answer}</span>
+                    <span>Your: ${escapeHtml(String(userDisplay))} → ${statusIcon}</span>
+                </div>
+            `;
+        }
+        
+        let html = `
+            <div class="quiz-container" style="background: radial-gradient(circle at 20% 30%, #0c3c6b, #011a33);">
+                <div class="level-header">
+                    <div class="level-badge">🏆 LEVEL ${currentLevel} COMPLETE 🏆</div>
+                    <div class="progress-stats">⭐ Score: ${correctCount}/${totalQ} (${percentage}%)</div>
+                </div>
+                <div class="review-panel">
+                    <div class="review-title">📋 Detailed Review (30 sec timer per Q)</div>
+                    <div class="review-stats">
+                        ${performanceMsg}<br>
+                        ✅ Correct: ${correctCount} &nbsp;&nbsp; ❌ Incorrect + Timed Out: ${wrongCount}<br>
+                        ⏱️ Each question allowed ${QUESTION_TIMER_SEC} seconds max.
+                    </div>
+                    <div class="question-review-list">
+                        ${reviewItemsHtml}
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: space-between; flex-wrap:wrap;">
+                        <button class="restart-level-btn" id="retrySameLevelBtn">🔄 Retry This Level</button>
+                        <button class="review-next-level" id="nextLevelBtn">${currentLevel === TOTAL_LEVELS ? '🎯 FINISH GAME 🎯' : '➡️ Next Level'}</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        root.innerHTML = html;
+        
+        document.getElementById('retrySameLevelBtn')?.addEventListener('click', () => restartCurrentLevel());
+        document.getElementById('nextLevelBtn')?.addEventListener('click', () => {
+            if (currentLevel === TOTAL_LEVELS) {
+                alert("🏆🏆🏆 MEGA ACHIEVEMENT! You completed ALL 1000 LEVELS with 30-second timer! 🏆🏆🏆\nYou are a true Math Champion!");
+                // optional: reset to level 1 for replay
+                currentLevel = 1;
+                initNewLevel(1);
+            } else {
+                currentLevel++;
+                initNewLevel(currentLevel);
+            }
+        });
+    }
+    
+    function restartCurrentLevel() {
+        stopTimer();
+        initNewLevel(currentLevel);
+    }
+    
+    function initNewLevel(levelNumber) {
+        currentLevel = Math.min(TOTAL_LEVELS, Math.max(1, levelNumber));
+        currentQuestions = generateLevel(currentLevel);
+        currentQIndex = 0;
+        answerLocked = false;
+        reviewModeActive = false;
+        levelStats = { totalCorrect: 0, answersDetails: [] };
+        timeLeft = QUESTION_TIMER_SEC;
+        if (timerInterval) stopTimer();
+        isTimerRunning = false;
+        render();
+        // start timer for first question if not answered
+        setTimeout(() => {
+            if (!reviewModeActive && currentQuestions.length && currentQuestions[0].userSelected === null && !currentQuestions[0].timedOut) {
+                startTimerForCurrentQuestion();
+            }
+        }, 50);
+    }
+    
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // ---------- BOOT GAME ----------
+    function startGame() {
+        currentLevel = 1;
+        initNewLevel(1);
+    }
+    startGame();
+</script>
+</body>
+</html>
